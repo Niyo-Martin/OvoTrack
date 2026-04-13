@@ -1,0 +1,29 @@
+{
+  "expo": {
+    "name": "OvoTrack",
+    "slug": "ovotrack",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "splash": {
+      "backgroundColor": "#FAF6F0"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#FAF6F0"
+      },
+      "package": "com.ovotrack.app",
+      "googleServicesFile": "./google-services.json"
+    },
+    "plugins": [
+      "@react-native-firebase/app",
+      "@react-native-firebase/auth"
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "c6f4e46c-4a78-4da6-8713-14e980e06894"
+      }
+    }
+  }
+}

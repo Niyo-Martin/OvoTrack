@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "417254135774",
+    "project_id": "ovotrack-5ec1c",
+    "storage_bucket": "ovotrack-5ec1c.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:417254135774:android:7046e4d1c4bf8846ebef4f",
+        "android_client_info": {
+          "package_name": "com.ovotrack.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCRPdcMrfb0jf7nlCre0UFwuBF_4hlIsPE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
