@@ -1,6 +1,3 @@
-// src/navigation/TabNavigator.js
-// ─── Updated: Vector icons + custom font ────────────────────────
-
 import React from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import COLORS from '../constants/colors';
@@ -10,6 +7,8 @@ import DashboardScreen from '../screens/DashboardScreen';
 import ProductionScreen from '../screens/ProductionScreen';
 import SalesScreen from '../screens/SalesScreen';
 import CostsScreen from '../screens/CostsScreen';
+import ReportsScreen from '../screens/ReportsScreen';
+import ChickensScreen from '../screens/ChickensScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 
 const Tab = createBottomTabNavigator();
@@ -32,7 +31,7 @@ export default function TabNavigator() {
         tabBarActiveTintColor: COLORS.primary,
         tabBarInactiveTintColor: COLORS.textMuted,
         tabBarLabelStyle: {
-          fontSize: 11,
+          fontSize: 10,
           fontFamily: COLORS.fontSemiBold,
         },
       }}
@@ -41,7 +40,7 @@ export default function TabNavigator() {
         name="Dashboard"
         component={DashboardScreen}
         options={{
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color }) => (
             <Icon name="dashboard" size={20} color={color} />
           ),
         }}
@@ -50,7 +49,7 @@ export default function TabNavigator() {
         name="Production"
         component={ProductionScreen}
         options={{
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color }) => (
             <Icon name="production" size={20} color={color} />
           ),
         }}
@@ -59,7 +58,7 @@ export default function TabNavigator() {
         name="Sales"
         component={SalesScreen}
         options={{
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color }) => (
             <Icon name="sales" size={20} color={color} />
           ),
         }}
@@ -68,18 +67,35 @@ export default function TabNavigator() {
         name="Costs"
         component={CostsScreen}
         options={{
-          tabBarIcon: ({ color, size }) => (
+          tabBarIcon: ({ color }) => (
             <Icon name="costs" size={20} color={color} />
           ),
         }}
       />
       <Tab.Screen
-        name="Settings"
-        component={SettingsScreen}
+        name="Reports"
+        component={ReportsScreen}
         options={{
-          tabBarIcon: ({ color, size }) => (
-            <Icon name="settings" size={20} color={color} />
+          tabBarIcon: ({ color }) => (
+            <Icon name="barChart" size={20} color={color} />
           ),
+        }}
+      />
+      {/* Hidden screens — accessible via navigation but not shown in tab bar */}
+      <Tab.Screen
+       name="Chickens"
+       component={ChickensScreen}
+       options={{
+       tabBarItemStyle: { display: 'none' },
+      tabBarButton: () => null,
+  }}
+      />
+      <Tab.Screen
+        name="Settings"
+  component={SettingsScreen}
+  options={{
+    tabBarItemStyle: { display: 'none' },
+    tabBarButton: () => null,
         }}
       />
     </Tab.Navigator>

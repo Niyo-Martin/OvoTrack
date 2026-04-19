@@ -1,5 +1,4 @@
 // src/screens/DashboardScreen.js
-// ─── Updated: Icons, fonts, fade-in animations ─────────────────
 
 import React, { useEffect, useRef } from 'react';
 import {
@@ -19,7 +18,6 @@ const todayISO = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 };
 
-// Animated card component — fades in with a staggered delay
 function FadeInView({ delay = 0, children, style }) {
   const opacity = useRef(new Animated.Value(0)).current;
   const translateY = useRef(new Animated.Value(15)).current;
@@ -27,16 +25,10 @@ function FadeInView({ delay = 0, children, style }) {
   useEffect(() => {
     Animated.parallel([
       Animated.timing(opacity, {
-        toValue: 1,
-        duration: 400,
-        delay,
-        useNativeDriver: true,
+        toValue: 1, duration: 400, delay, useNativeDriver: true,
       }),
       Animated.timing(translateY, {
-        toValue: 0,
-        duration: 400,
-        delay,
-        useNativeDriver: true,
+        toValue: 0, duration: 400, delay, useNativeDriver: true,
       }),
     ]).start();
   }, []);
@@ -49,7 +41,7 @@ function FadeInView({ delay = 0, children, style }) {
 }
 
 export default function DashboardScreen({ navigation }) {
-  const { farmer, productions, sales, costs, chickens } = useData();
+  const { farmer, productions, sales, costs, chickens, layingHens } = useData();
 
   // KPI calculations
   const todayProductions = productions.filter((p) => p.date === todayISO());
@@ -66,13 +58,13 @@ export default function DashboardScreen({ navigation }) {
   );
   const inventoryEggs = Math.max(0, totalUsableEggs - totalSold);
   const inventoryTrays = Math.floor(inventoryEggs / 30);
-  const productivity = chickens > 0 ? (eggsToday / chickens).toFixed(1) : '0.0';
+  const productivity = layingHens > 0 ? (eggsToday / layingHens).toFixed(1) : '0.0';
 
   const quickActions = [
     { label: 'Record Eggs', icon: 'egg', bg: COLORS.primary, tab: 'Production' },
     { label: 'Record Sale', icon: 'dollarSign', bg: COLORS.accent, tab: 'Sales' },
-    { label: 'Chickens', icon: 'chicken', bg: COLORS.success, tab: null },
-    { label: 'Reports', icon: 'barChart', bg: '#5B7FD6', tab: null },
+    { label: 'Chickens', icon: 'chicken', bg: COLORS.success, tab: 'Chickens' },
+    { label: 'Reports', icon: 'barChart', bg: '#5B7FD6', tab: 'Reports' },
   ];
 
   return (
@@ -80,7 +72,16 @@ export default function DashboardScreen({ navigation }) {
       {/* Header */}
       <FadeInView delay={0}>
         <Text style={styles.welcome}>Welcome back, {farmer.name} 👋</Text>
-        <Text style={styles.farmName}>{farmer.farm}</Text>
+        <View style={styles.headerRow}>
+          <Text style={styles.farmName}>{farmer.farm}</Text>
+          <TouchableOpacity
+            onPress={() => navigation.navigate('Settings')}
+            style={styles.settingsButton}
+            activeOpacity={0.7}
+          >
+            <Icon name="settings" size={22} color={COLORS.textSecondary} />
+          </TouchableOpacity>
+        </View>
       </FadeInView>
 
       {/* Quick Actions */}
@@ -114,7 +115,7 @@ export default function DashboardScreen({ navigation }) {
             <Text style={styles.kpiLabelLight}>Total Chickens</Text>
           </View>
           <Text style={styles.kpiValueLight}>{chickens}</Text>
-          <Text style={styles.kpiSubLight}>0 laying</Text>
+          <Text style={styles.kpiSubLight}>{layingHens} laying</Text>
         </FadeInView>
 
         {/* Eggs Today */}
@@ -123,8 +124,8 @@ export default function DashboardScreen({ navigation }) {
             <Icon name="egg" size={16} color={COLORS.textMuted} />
             <Text style={styles.kpiLabel}>Eggs Today</Text>
           </View>
-          <Text style={styles.kpiValue}>{eggsToday}</Text>
-          <Text style={styles.kpiSub}>{traysToday} trays</Text>
+          <Text style={styles.kpiValue}>{traysToday}</Text>
+          <Text style={styles.kpiSub}>trays ({eggsToday} eggs)</Text>
         </FadeInView>
 
         {/* Inventory */}
@@ -133,8 +134,8 @@ export default function DashboardScreen({ navigation }) {
             <Icon name="package" size={16} color={COLORS.textMuted} />
             <Text style={styles.kpiLabel}>Inventory</Text>
           </View>
-          <Text style={styles.kpiValue}>{inventoryEggs}</Text>
-          <Text style={styles.kpiSub}>{inventoryTrays} trays</Text>
+          <Text style={styles.kpiValue}>{inventoryTrays}</Text>
+          <Text style={styles.kpiSub}>trays ({inventoryEggs} eggs)</Text>
         </FadeInView>
 
         {/* Revenue */}
@@ -143,7 +144,7 @@ export default function DashboardScreen({ navigation }) {
             <Icon name="dollarSign" size={16} color="rgba(255,255,255,0.85)" />
             <Text style={styles.kpiLabelLight}>Revenue</Text>
           </View>
-          <Text style={styles.kpiValueLight}>${totalRevenue.toLocaleString()}</Text>
+          <Text style={styles.kpiValueLight}>{totalRevenue.toLocaleString()} RWF</Text>
         </FadeInView>
 
         {/* Productivity */}
@@ -166,9 +167,9 @@ export default function DashboardScreen({ navigation }) {
             styles.kpiValue,
             { color: profit >= 0 ? COLORS.primary : COLORS.danger },
           ]}>
-            ${profit.toLocaleString()}
+            {profit.toLocaleString()} RWF
           </Text>
-          <Text style={styles.kpiSub}>Costs: ${totalCosts.toLocaleString()}</Text>
+          <Text style={styles.kpiSub}>Costs: {totalCosts.toLocaleString()} RWF</Text>
         </FadeInView>
       </View>
 
@@ -189,12 +190,30 @@ const styles = StyleSheet.create({
     color: COLORS.textSecondary,
     fontFamily: COLORS.fontMedium,
   },
+  headerRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
   farmName: {
     fontSize: 28,
     fontFamily: COLORS.fontExtraBold,
     color: COLORS.text,
     letterSpacing: -0.5,
-    marginBottom: 20,
+  },
+  settingsButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 12,
+    backgroundColor: COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.04,
+    shadowRadius: 2,
+    elevation: 1,
   },
   actionsRow: {
     flexDirection: 'row',

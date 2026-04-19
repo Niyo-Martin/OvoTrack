@@ -32,7 +32,7 @@ const COLORS = {
   danger: '#DC3545',
   success: '#28A745',
 
-   fontRegular: 'DMSans_400Regular',
+   fontRegular:  'DMSans_400Regular',
   fontMedium: 'DMSans_500Medium',
   fontSemiBold: 'DMSans_600SemiBold',
   fontBold: 'DMSans_700Bold',

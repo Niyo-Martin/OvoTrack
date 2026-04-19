@@ -1,6 +1,3 @@
-// src/screens/LoginScreen.js
-// ─── Updated: Real phone OTP ────────────────────────────────────
-
 import React, { useState, useEffect, useRef } from 'react';
 import { View, Text, StyleSheet, Alert, Animated } from 'react-native';
 import COLORS from '../constants/colors';
@@ -8,12 +5,13 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Icon from '../components/Icon';
 import { sendOTP } from '../services/authService';
+import { useData } from '../context/DataContext';
 
 export default function LoginScreen({ navigation }) {
   const [phone, setPhone] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const { setConfirmation } = useData();
 
-  // Animations
   const logoScale = useRef(new Animated.Value(0.5)).current;
   const logoOpacity = useRef(new Animated.Value(0)).current;
   const cardTranslate = useRef(new Animated.Value(30)).current;
@@ -51,11 +49,8 @@ export default function LoginScreen({ navigation }) {
     setIsLoading(false);
 
     if (result.success) {
-      // Pass the confirmation object to OTP screen
-      navigation.navigate('OTP', {
-        phone,
-        confirmation: result.confirmation,
-      });
+      setConfirmation(result.confirmation);
+      navigation.navigate('OTP', { phone });
     } else {
       Alert.alert('Error', result.error || 'Failed to send OTP');
     }

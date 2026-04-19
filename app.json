@@ -7,23 +7,26 @@
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "splash": {
-      "backgroundColor": "#FAF6F0"
+      "image": "./assets/splash-icon.png",
+      "backgroundColor": "#FAF6F0",
+      "resizeMode": "contain"
     },
     "android": {
-      "adaptiveIcon": {
-        "backgroundColor": "#FAF6F0"
-      },
       "package": "com.ovotrack.app",
-      "googleServicesFile": "./google-services.json"
+      "googleServicesFile": "./google-services.json",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#2D5A3D"
+      }
     },
     "plugins": [
-      "@react-native-firebase/app",
-      "@react-native-firebase/auth"
+      "@react-native-firebase/app"
     ],
     "extra": {
       "eas": {
-        "projectId": "c6f4e46c-4a78-4da6-8713-14e980e06894"
+        "projectId": "ca4253ee-9fb0-4dc5-a145-4e0a175718be"
       }
-    }
+    },
+    "owner": "niyo"
   }
 }

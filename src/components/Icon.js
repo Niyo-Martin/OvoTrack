@@ -24,6 +24,7 @@ const ICON_MAP = {
   sales: { set: 'feather', name: 'shopping-cart' },
   costs: { set: 'feather', name: 'dollar-sign' },
   settings: { set: 'feather', name: 'settings' },
+  report: { set: 'feather', name: 'file-text' },
 
   // Actions
   plus: { set: 'feather', name: 'plus' },

@@ -1,6 +1,3 @@
-// src/context/DataContext.js
-// ─── FIXED: Proper user isolation + logout reset ────────────────
-
 import React, { createContext, useState, useContext, useEffect } from 'react';
 import {
   saveProfile,
@@ -15,7 +12,6 @@ import {
 
 const DataContext = createContext();
 
-// Default empty state — used for new users and after logout
 const EMPTY_FARMER = { name: '', farm: '', phone: '' };
 
 export function DataProvider({ children }) {
@@ -25,36 +21,38 @@ export function DataProvider({ children }) {
   const [sales, setSales] = useState([]);
   const [costs, setCosts] = useState([]);
   const [chickens, setChickens] = useState(0);
+  const [layingHens, setLayingHens] = useState(0);
+  const [budget, setBudget] = useState(0);
   const [loading, setLoading] = useState(false);
   const [profileLoaded, setProfileLoaded] = useState(false);
+  const [confirmation, setConfirmation] = useState(null);
 
-  // ─── Load data when userId changes ─────────────────────────
   useEffect(() => {
     if (!userId) {
-      // User logged out — clear everything
       setFarmerState(EMPTY_FARMER);
       setProductions([]);
       setSales([]);
       setCosts([]);
       setChickens(0);
+      setLayingHens(0);
+      setBudget(0);
       setProfileLoaded(false);
+      setConfirmation(null);
       return;
     }
 
     const loadData = async () => {
-      setLoading(true);
-
-      // Load profile
       const profileResult = await getProfile(userId);
       if (profileResult.success && profileResult.data) {
         setFarmerState(profileResult.data);
+        setChickens(profileResult.data.chickens || 0);
+        setLayingHens(profileResult.data.layingHens || 0);
+        setBudget(profileResult.data.budget || 0);
         setProfileLoaded(true);
       } else {
-        // No profile yet — this is a new user
         setProfileLoaded(false);
       }
 
-      // Load all records
       const [prodResult, salesResult, costsResult] = await Promise.all([
         getProductions(userId),
         getSales(userId),
@@ -64,14 +62,11 @@ export function DataProvider({ children }) {
       if (prodResult.success) setProductions(prodResult.data);
       if (salesResult.success) setSales(salesResult.data);
       if (costsResult.success) setCosts(costsResult.data);
-
-      setLoading(false);
     };
 
     loadData();
   }, [userId]);
 
-  // ─── Farmer profile ────────────────────────────────────────
   const setFarmer = async (profile) => {
     setFarmerState(profile);
     setProfileLoaded(true);
@@ -80,7 +75,21 @@ export function DataProvider({ children }) {
     }
   };
 
-  // ─── Add production ────────────────────────────────────────
+  const updateChickens = async (total, laying) => {
+    setChickens(total);
+    setLayingHens(laying);
+    if (userId) {
+      await saveProfile(userId, { chickens: total, layingHens: laying });
+    }
+  };
+
+  const updateBudget = async (amount) => {
+    setBudget(amount);
+    if (userId) {
+      await saveProfile(userId, { budget: amount });
+    }
+  };
+
   const addProduction = async (record) => {
     setProductions((prev) => [record, ...prev]);
     if (userId) {
@@ -88,7 +97,6 @@ export function DataProvider({ children }) {
     }
   };
 
-  // ─── Add sale ──────────────────────────────────────────────
   const addSale = async (record) => {
     setSales((prev) => [record, ...prev]);
     if (userId) {
@@ -96,7 +104,6 @@ export function DataProvider({ children }) {
     }
   };
 
-  // ─── Add cost ──────────────────────────────────────────────
   const addCost = async (record) => {
     setCosts((prev) => [record, ...prev]);
     if (userId) {
@@ -104,7 +111,6 @@ export function DataProvider({ children }) {
     }
   };
 
-  // ─── Reset function for logout ─────────────────────────────
   const resetData = () => {
     setUserId(null);
     setFarmerState(EMPTY_FARMER);
@@ -112,7 +118,10 @@ export function DataProvider({ children }) {
     setSales([]);
     setCosts([]);
     setChickens(0);
+    setLayingHens(0);
+    setBudget(0);
     setProfileLoaded(false);
+    setConfirmation(null);
   };
 
   const value = {
@@ -127,10 +136,15 @@ export function DataProvider({ children }) {
     costs,
     addCost,
     chickens,
-    setChickens,
+    layingHens,
+    updateChickens,
+    budget,
+    updateBudget,
     loading,
     profileLoaded,
     resetData,
+    confirmation,
+    setConfirmation,
   };
 
   return (

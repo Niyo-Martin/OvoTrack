@@ -31,9 +31,9 @@ export default function ProfileSetupScreen({ navigation, route }) {
 
   const handleGetStarted = () => {
     setFarmer({
-      name: farmerName || 'Eric',
-      farm: farmName || 'My Farm',
-      phone: phone || '0780580740',
+      name: farmerName.trim() || 'Farmer',
+      farm: farmName.trim() || 'My Farm',
+      phone: phone,
     });
 
     navigation.reset({

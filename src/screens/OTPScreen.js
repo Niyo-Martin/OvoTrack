@@ -1,6 +1,3 @@
-// src/screens/OTPScreen.js
-// ─── Updated: Real OTP verification ─────────────────────────────
-
 import React, { useState, useRef, useEffect } from 'react';
 import {
   View,
@@ -20,14 +17,12 @@ import { getProfile } from '../services/dbService';
 
 export default function OTPScreen({ navigation, route }) {
   const phone = route.params?.phone || '';
-  const confirmation = route.params?.confirmation;
+  const { setUserId, setFarmer, confirmation } = useData();
 
   const [otp, setOtp] = useState(['', '', '', '', '', '']);
   const [isLoading, setIsLoading] = useState(false);
   const inputRefs = useRef([]);
-  const { setUserId, setFarmer } = useData();
 
-  // Animation
   const cardOpacity = useRef(new Animated.Value(0)).current;
   const cardTranslate = useRef(new Animated.Value(20)).current;
 
@@ -81,18 +76,15 @@ export default function OTPScreen({ navigation, route }) {
       const uid = result.user.uid;
       setUserId(uid);
 
-      // Check if user has a profile
       const profileResult = await getProfile(uid);
 
       if (profileResult.success && profileResult.data) {
-        // Returning user
         setFarmer(profileResult.data);
         navigation.reset({
           index: 0,
           routes: [{ name: 'MainApp' }],
         });
       } else {
-        // New user — go to profile setup
         navigation.navigate('ProfileSetup', { phone });
       }
     } else {
@@ -102,7 +94,6 @@ export default function OTPScreen({ navigation, route }) {
 
   return (
     <View style={styles.container}>
-      {/* Logo */}
       <View style={styles.logoArea}>
         <View style={styles.logoCircle}>
           <Icon name="egg" size={48} color={COLORS.primary} />
@@ -111,7 +102,6 @@ export default function OTPScreen({ navigation, route }) {
         <Text style={styles.subtitle}>Poultry Farm Management</Text>
       </View>
 
-      {/* OTP Card */}
       <Animated.View style={[
         styles.card,
         { opacity: cardOpacity, transform: [{ translateY: cardTranslate }] },

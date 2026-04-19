@@ -1,5 +1,5 @@
 // src/screens/ProductionScreen.js
-// ─── Updated: Icons, fonts, animations ──────────────────────────
+// ─── Updated: Tray-based egg collection ─────────────────────────
 
 import React, { useState, useEffect, useRef } from 'react';
 import {
@@ -15,6 +15,8 @@ import Button from '../components/Button';
 import Input from '../components/Input';
 import Icon from '../components/Icon';
 import { useData } from '../context/DataContext';
+
+const EGGS_PER_TRAY = 30;
 
 const todayISO = () => {
   const d = new Date();
@@ -32,18 +34,8 @@ function FadeInView({ delay = 0, children, style }) {
 
   useEffect(() => {
     Animated.parallel([
-      Animated.timing(opacity, {
-        toValue: 1,
-        duration: 350,
-        delay,
-        useNativeDriver: true,
-      }),
-      Animated.timing(translateY, {
-        toValue: 0,
-        duration: 350,
-        delay,
-        useNativeDriver: true,
-      }),
+      Animated.timing(opacity, { toValue: 1, duration: 350, delay, useNativeDriver: true }),
+      Animated.timing(translateY, { toValue: 0, duration: 350, delay, useNativeDriver: true }),
     ]).start();
   }, []);
 
@@ -58,29 +50,37 @@ export default function ProductionScreen() {
   const { productions, addProduction } = useData();
 
   const [showForm, setShowForm] = useState(false);
-  const [total, setTotal] = useState('');
+  const [trays, setTrays] = useState('');
+  const [looseEggs, setLooseEggs] = useState('');
   const [broken, setBroken] = useState('');
   const [defective, setDefective] = useState('');
   const [showToast, setShowToast] = useState(false);
 
-  const totalNum = parseInt(total) || 0;
+  // Auto-calculations
+  const traysNum = parseInt(trays) || 0;
+  const looseNum = parseInt(looseEggs) || 0;
   const brokenNum = parseInt(broken) || 0;
   const defectiveNum = parseInt(defective) || 0;
-  const usableEggs = Math.max(0, totalNum - brokenNum - defectiveNum);
-  const trays = Math.floor(usableEggs / 30);
+  const totalEggs = (traysNum * EGGS_PER_TRAY) + looseNum;
+  const usableEggs = Math.max(0, totalEggs - brokenNum - defectiveNum);
+  const usableTrays = Math.floor(usableEggs / EGGS_PER_TRAY);
+  const usableLoose = usableEggs % EGGS_PER_TRAY;
 
   const handleSave = () => {
-    if (!total || totalNum === 0) return;
+    if (totalEggs === 0) return;
 
     addProduction({
       id: Date.now(),
       date: todayISO(),
-      total: totalNum,
+      trays: traysNum,
+      looseEggs: looseNum,
+      total: totalEggs,
       broken: brokenNum,
       defective: defectiveNum,
     });
 
-    setTotal('');
+    setTrays('');
+    setLooseEggs('');
     setBroken('');
     setDefective('');
     setShowForm(false);
@@ -108,6 +108,7 @@ export default function ProductionScreen() {
       <ScrollView showsVerticalScrollIndicator={false}>
         {showForm && (
           <FadeInView delay={0} style={styles.card}>
+            {/* Date */}
             <View style={styles.fieldRow}>
               <Text style={styles.label}>Date</Text>
               <View style={styles.dateBox}>
@@ -116,14 +117,35 @@ export default function ProductionScreen() {
               </View>
             </View>
 
-            <Input
-              label="Total Eggs Collected"
-              value={total}
-              onChangeText={setTotal}
-              placeholder="0"
-              keyboardType="number-pad"
-            />
+            {/* Trays + Loose Eggs */}
+            <View style={styles.row}>
+              <View style={styles.halfField}>
+                <Input
+                  label="Trays Collected"
+                  value={trays}
+                  onChangeText={setTrays}
+                  placeholder="0"
+                  keyboardType="number-pad"
+                />
+              </View>
+              <View style={styles.halfField}>
+                <Input
+                  label="Loose Eggs"
+                  value={looseEggs}
+                  onChangeText={setLooseEggs}
+                  placeholder="0"
+                  keyboardType="number-pad"
+                />
+              </View>
+            </View>
 
+            {/* Total eggs calculated */}
+            <View style={styles.calcRow}>
+              <Text style={styles.calcLabel}>Total eggs</Text>
+              <Text style={styles.calcValue}>{totalEggs}</Text>
+            </View>
+
+            {/* Broken + Defective */}
             <View style={styles.row}>
               <View style={styles.halfField}>
                 <Input
@@ -145,10 +167,11 @@ export default function ProductionScreen() {
               </View>
             </View>
 
+            {/* Usable summary */}
             <View style={styles.summaryRow}>
               <Text style={styles.summaryLabel}>Usable eggs</Text>
               <Text style={styles.summaryValue}>
-                {usableEggs} ({trays} trays)
+                {usableTrays} trays + {usableLoose} eggs ({usableEggs} total)
               </Text>
             </View>
 
@@ -156,6 +179,7 @@ export default function ProductionScreen() {
           </FadeInView>
         )}
 
+        {/* Records List */}
         {productions.length === 0 ? (
           <FadeInView delay={100} style={styles.emptyState}>
             <Icon name="egg" size={48} color={COLORS.textMuted} />
@@ -164,19 +188,22 @@ export default function ProductionScreen() {
         ) : (
           productions.map((record, index) => {
             const recordUsable = record.total - record.broken - record.defective;
-            const recordTrays = Math.floor(recordUsable / 30);
+            const recordTrays = Math.floor(recordUsable / EGGS_PER_TRAY);
+            const recordLoose = recordUsable % EGGS_PER_TRAY;
 
             return (
               <FadeInView key={record.id} delay={index * 60} style={styles.recordCard}>
-                <View>
+                <View style={styles.recordLeft}>
                   <Text style={styles.recordDate}>{record.date}</Text>
                   <Text style={styles.recordDetails}>
-                    ~{recordUsable} usable · {record.broken} broken · {record.defective} defective
+                    {record.broken} broken · {record.defective} defective
                   </Text>
                 </View>
                 <View style={styles.recordRight}>
-                  <Text style={styles.recordTotal}>{record.total} eggs</Text>
-                  <Text style={styles.recordTrays}>~{recordTrays} trays</Text>
+                  <Text style={styles.recordTotal}>
+                    {recordTrays} trays{recordLoose > 0 ? ` + ${recordLoose}` : ''}
+                  </Text>
+                  <Text style={styles.recordSub}>{record.total} eggs collected</Text>
                 </View>
               </FadeInView>
             );
@@ -197,163 +224,39 @@ export default function ProductionScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: COLORS.cream,
-    paddingHorizontal: 20,
-    paddingTop: 60,
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 20,
-  },
-  title: {
-    fontSize: 26,
-    fontFamily: COLORS.fontExtraBold,
-    color: COLORS.text,
-    letterSpacing: -0.5,
-  },
-  recordButton: {
-    backgroundColor: COLORS.primary,
-    paddingHorizontal: 16,
-    paddingVertical: 10,
-    borderRadius: 12,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  recordButtonText: {
-    color: COLORS.white,
-    fontSize: 14,
-    fontFamily: COLORS.fontSemiBold,
-  },
-  card: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 20,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.06,
-    shadowRadius: 3,
-    elevation: 2,
-  },
+  container: { flex: 1, backgroundColor: COLORS.cream, paddingHorizontal: 20, paddingTop: 60 },
+  header: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 },
+  title: { fontSize: 26, fontFamily: COLORS.fontExtraBold, color: COLORS.text, letterSpacing: -0.5 },
+  recordButton: { backgroundColor: COLORS.primary, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, flexDirection: 'row', alignItems: 'center', gap: 6 },
+  recordButtonText: { color: COLORS.white, fontSize: 14, fontFamily: COLORS.fontSemiBold },
+
+  card: { backgroundColor: COLORS.white, borderRadius: 16, padding: 20, marginBottom: 20, shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.06, shadowRadius: 3, elevation: 2 },
   fieldRow: { marginBottom: 16 },
-  label: {
-    fontSize: 14,
-    fontFamily: COLORS.fontSemiBold,
-    color: COLORS.text,
-    marginBottom: 6,
-  },
-  dateBox: {
-    backgroundColor: COLORS.cream,
-    borderWidth: 1.5,
-    borderColor: COLORS.border,
-    borderRadius: 12,
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-  },
-  dateText: {
-    fontSize: 16,
-    color: COLORS.text,
-    fontFamily: COLORS.fontRegular,
-  },
+  label: { fontSize: 14, fontFamily: COLORS.fontSemiBold, color: COLORS.text, marginBottom: 6 },
+  dateBox: { backgroundColor: COLORS.cream, borderWidth: 1.5, borderColor: COLORS.border, borderRadius: 12, paddingHorizontal: 16, paddingVertical: 14, flexDirection: 'row', alignItems: 'center', gap: 10 },
+  dateText: { fontSize: 16, color: COLORS.text, fontFamily: COLORS.fontRegular },
   row: { flexDirection: 'row', gap: 12 },
   halfField: { flex: 1 },
-  summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    backgroundColor: COLORS.cream,
-    borderRadius: 12,
-    padding: 14,
-    marginBottom: 16,
-    borderWidth: 1,
-    borderColor: COLORS.borderLight,
-  },
-  summaryLabel: {
-    fontSize: 14,
-    fontFamily: COLORS.fontMedium,
-    color: COLORS.textSecondary,
-  },
-  summaryValue: {
-    fontSize: 14,
-    fontFamily: COLORS.fontBold,
-    color: COLORS.text,
-  },
-  emptyState: {
-    alignItems: 'center',
-    paddingVertical: 60,
-    opacity: 0.5,
-  },
-  emptyText: {
-    fontSize: 15,
-    color: COLORS.textMuted,
-    fontFamily: COLORS.fontMedium,
-    marginTop: 12,
-  },
-  recordCard: {
-    backgroundColor: COLORS.white,
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.04,
-    shadowRadius: 2,
-    elevation: 1,
-  },
-  recordDate: {
-    fontSize: 15,
-    fontFamily: COLORS.fontBold,
-    color: COLORS.text,
-  },
-  recordDetails: {
-    fontSize: 13,
-    color: COLORS.textSecondary,
-    marginTop: 2,
-    fontFamily: COLORS.fontRegular,
-  },
+
+  calcRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: COLORS.cream, borderRadius: 10, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },
+  calcLabel: { fontSize: 13, fontFamily: COLORS.fontMedium, color: COLORS.textSecondary },
+  calcValue: { fontSize: 15, fontFamily: COLORS.fontBold, color: COLORS.primary },
+
+  summaryRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: COLORS.primary + '10', borderRadius: 12, padding: 14, marginBottom: 16, borderWidth: 1, borderColor: COLORS.primary + '20' },
+  summaryLabel: { fontSize: 14, fontFamily: COLORS.fontMedium, color: COLORS.primary },
+  summaryValue: { fontSize: 13, fontFamily: COLORS.fontBold, color: COLORS.primary },
+
+  emptyState: { alignItems: 'center', paddingVertical: 60, opacity: 0.5 },
+  emptyText: { fontSize: 15, color: COLORS.textMuted, fontFamily: COLORS.fontMedium, marginTop: 12 },
+
+  recordCard: { backgroundColor: COLORS.white, borderRadius: 16, padding: 16, marginBottom: 10, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', shadowColor: '#000', shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 2, elevation: 1 },
+  recordLeft: {},
+  recordDate: { fontSize: 15, fontFamily: COLORS.fontBold, color: COLORS.text },
+  recordDetails: { fontSize: 12, color: COLORS.textSecondary, marginTop: 2, fontFamily: COLORS.fontRegular },
   recordRight: { alignItems: 'flex-end' },
-  recordTotal: {
-    fontSize: 17,
-    fontFamily: COLORS.fontExtraBold,
-    color: COLORS.text,
-  },
-  recordTrays: {
-    fontSize: 12,
-    color: COLORS.textMuted,
-    fontFamily: COLORS.fontRegular,
-  },
-  toast: {
-    position: 'absolute',
-    bottom: 80,
-    left: 20,
-    right: 20,
-    backgroundColor: COLORS.primaryDark,
-    padding: 14,
-    borderRadius: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.18,
-    shadowRadius: 12,
-    elevation: 8,
-  },
-  toastText: {
-    color: COLORS.white,
-    fontSize: 14,
-    fontFamily: COLORS.fontSemiBold,
-  },
+  recordTotal: { fontSize: 16, fontFamily: COLORS.fontExtraBold, color: COLORS.primary },
+  recordSub: { fontSize: 11, color: COLORS.textMuted, fontFamily: COLORS.fontRegular, marginTop: 2 },
+
+  toast: { position: 'absolute', bottom: 80, left: 20, right: 20, backgroundColor: COLORS.primaryDark, padding: 14, borderRadius: 14, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.18, shadowRadius: 12, elevation: 8 },
+  toastText: { color: COLORS.white, fontSize: 14, fontFamily: COLORS.fontSemiBold },
 });

@@ -16,6 +16,7 @@ import {
   Modal,
 } from 'react-native';
 import COLORS from '../constants/colors';
+import Icon from './Icon';
 
 export default function Select({ label, value, onValueChange, options }) {
   // Controls whether the dropdown menu is visible
@@ -35,7 +36,9 @@ export default function Select({ label, value, onValueChange, options }) {
         activeOpacity={0.7}
       >
         <Text style={styles.selectText}>{selectedLabel}</Text>
-        <Text style={styles.arrow}>▼</Text>
+        <View style={styles.arrow}>
+  <Icon name="chevronDown" size={16} color={COLORS.textMuted} />
+</View>
       </TouchableOpacity>
 
       {/* Dropdown modal */}
@@ -88,7 +91,7 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: COLORS.fontSemiBold,
     color: COLORS.text,
     marginBottom: 6,
   },
@@ -109,8 +112,7 @@ const styles = StyleSheet.create({
     fontFamily: COLORS.fontRegular,
   },
   arrow: {
-    fontSize: 12,
-    color: COLORS.textMuted,
+    
   },
 
   // Modal overlay
@@ -132,7 +134,7 @@ const styles = StyleSheet.create({
   },
   dropdownTitle: {
     fontSize: 14,
-    fontWeight: '600',
+    fontFamily: COLORS.fontSemiBold,
     color: COLORS.textSecondary,
     paddingHorizontal: 16,
     paddingVertical: 12,
@@ -144,7 +146,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 14,
     borderRadius: 10,
-    fontFamily: COLORS.fontBold,
+    
   },
   optionSelected: {
     backgroundColor: COLORS.cream,

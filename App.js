@@ -1,12 +1,8 @@
-// App.js
-// ─── Updated: Custom fonts + icons ──────────────────────────────
-
 import React, { useEffect, useState, useCallback } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as SplashScreen from 'expo-splash-screen';
-import OTPScreen from './src/screens/OTPScreen';
 import {
   useFonts,
   DMSans_400Regular,
@@ -19,33 +15,13 @@ import { DataProvider, useData } from './src/context/DataContext';
 import { onAuthChange } from './src/services/authService';
 
 import LoginScreen from './src/screens/LoginScreen';
+import OTPScreen from './src/screens/OTPScreen';
 import ProfileSetupScreen from './src/screens/ProfileSetupScreen';
 import TabNavigator from './src/navigation/TabNavigator';
 
 const Stack = createNativeStackNavigator();
 
-// Keep splash screen visible while loading fonts
 SplashScreen.preventAutoHideAsync();
-
-function LoadingScreen() {
-  return (
-    <View style={loadStyles.container}>
-      <Text style={loadStyles.emoji}>🐔</Text>
-      <Text style={loadStyles.text}>Loading OvoTrack...</Text>
-    </View>
-  );
-}
-
-const loadStyles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FAF6F0',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emoji: { fontSize: 64, marginBottom: 16 },
-  text: { fontSize: 16, color: '#6B7280', fontFamily: 'DMSans_500Medium' },
-});
 
 function AppContent() {
   const [checking, setChecking] = useState(true);
@@ -61,14 +37,20 @@ function AppContent() {
     return unsubscribe;
   }, []);
 
+  useEffect(() => {
+    if (!checking && !loading) {
+      SplashScreen.hideAsync();
+    }
+  }, [checking, loading]);
+
   if (checking || (firebaseUser && loading)) {
-    return <LoadingScreen />;
+    return null;
   }
 
   const isLoggedIn = firebaseUser !== null;
 
   return (
-    <NavigationContainer key={isLoggedIn ? 'loggedIn' : 'loggedOut'}>
+    <NavigationContainer key={firebaseUser ? 'app' : 'auth'}>
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
@@ -104,18 +86,12 @@ export default function App() {
     DMSans_800ExtraBold,
   });
 
-  const onLayoutRootView = useCallback(async () => {
-    if (fontsLoaded) {
-      await SplashScreen.hideAsync();
-    }
-  }, [fontsLoaded]);
-
   if (!fontsLoaded) {
     return null;
   }
 
   return (
-    <View style={{ flex: 1 }} onLayout={onLayoutRootView}>
+    <View style={{ flex: 1 }}>
       <DataProvider>
         <AppContent />
       </DataProvider>
